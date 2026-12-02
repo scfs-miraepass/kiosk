@@ -1,18 +1,17 @@
 "use client";
 
-import { Hand, Wallet } from "lucide-react";
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { Hand } from "lucide-react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { Marquee } from "@/components/ui/marquee";
 import { formatPoint } from "@/lib/format";
 import type { CategoryDTO } from "@/lib/types";
 import { SchoolLogo } from "./school-logo";
 import { MenuThumb } from "./menu-thumb";
-import { PointCheck } from "./point-check";
+import { PointCheckButton, type PointCheckOptions } from "./point-check";
 
 /**
  * 대기화면: 입력이 없을 때 표시. 아무 곳이나 터치하면 주문 시작.
  * 오른쪽 아래의 '내 포인트 확인' 버튼만 예외로, 주문 없이 잔액을 보는 화면을 이 위에 연다.
- * 그 화면의 열림 상태는 여기서 들고 있어서, 주문이 시작되거나 영업이 끝나 대기화면이 사라지면 함께 닫힌다.
  *
  * 성능 메모 (태블릿에서 하루 종일 켜져 있는 화면):
  * - 배경 점무늬는 SVG 요소 수천 개 + JS 애니메이션(DotPattern glow) 대신 CSS 그라디언트 한 장으로 그린다.
@@ -27,10 +26,8 @@ export const AttractScreen = memo(function AttractScreen({
 }: {
   menu: CategoryDTO[];
   onStart: () => void;
-  pointCheck: { shuffle: boolean; idleSeconds: number };
+  pointCheck: PointCheckOptions;
 }) {
-  const [checking, setChecking] = useState(false);
-  const closeCheck = useCallback(() => setChecking(false), []);
   const { featured, words } = useMemo(() => {
     const items = menu.flatMap((c) => c.items.map((i) => ({ ...i, emoji: c.emoji })));
     const featured = items.filter((i) => i.badge).concat(items.filter((i) => !i.badge)).slice(0, 10);
@@ -79,17 +76,7 @@ export const AttractScreen = memo(function AttractScreen({
       </button>
 
       {/* 주문 없이 잔액만 보기. 메뉴 띠(bottom-6 + 높이 약 4.5rem) 위에 띄우고, 가운데 안내 문구와 겹치지 않게 오른쪽에 둔다 */}
-      <button
-        onClick={() => setChecking(true)}
-        className="absolute right-5 bottom-28 flex h-14 items-center gap-2.5 rounded-full bg-white pr-6 pl-4 text-lg font-bold text-slate-700 shadow-lg ring-1 ring-blue-100 transition-transform active:scale-95 md:right-8 md:bottom-32 md:h-16 md:text-xl"
-      >
-        <span className="flex size-9 items-center justify-center rounded-full bg-primary/10 md:size-10">
-          <Wallet className="size-5 text-primary md:size-6" />
-        </span>
-        내 포인트 확인
-      </button>
-
-      {checking && <PointCheck shuffle={pointCheck.shuffle} idleSeconds={pointCheck.idleSeconds} onClose={closeCheck} />}
+      <PointCheckButton {...pointCheck} className="absolute right-5 bottom-28 md:right-8 md:bottom-32" />
     </div>
   );
 });

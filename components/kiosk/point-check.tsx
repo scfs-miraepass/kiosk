@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { AlertTriangle, ChevronLeft, Loader2, LockKeyhole, Wallet, X } from "lucide-react";
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useState } from "react";
 import { useIdleTimer } from "@/hooks/use-idle-timer";
 import { api, ClientApiError } from "@/lib/fetcher";
 import { candidateHonorific, formatPoint } from "@/lib/format";
@@ -24,11 +24,40 @@ const delay = (s: number) => ({ "--delay": `${s}s` }) as CSSProperties;
 /** 본인 확인에서 고른 사람. 이름은 선생님 이름 찾기로 골랐을 때만 안다 */
 type Target = { id: number; name?: string };
 
+export type PointCheckOptions = { shuffle: boolean; idleSeconds: number };
+
+/**
+ * '내 포인트 확인' 플로팅 버튼 + 그 버튼으로 여는 화면.
+ * 대기화면과 영업 종료 화면이 함께 쓴다. 열림 상태를 여기서 들고 있어서 버튼이 있는 화면이 사라지면 함께 닫힌다.
+ * className으로 자리만 정한다 (예: absolute right-5 bottom-28).
+ */
+export function PointCheckButton({ shuffle, idleSeconds, className }: PointCheckOptions & { className?: string }) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className={cn(
+          "flex h-14 items-center gap-2.5 rounded-full bg-white pr-6 pl-4 text-lg font-bold text-slate-700 shadow-lg ring-1 ring-blue-100 transition-transform active:scale-95 md:h-16 md:text-xl",
+          className,
+        )}
+      >
+        <span className="flex size-9 items-center justify-center rounded-full bg-primary/10 md:size-10">
+          <Wallet className="size-5 text-primary md:size-6" />
+        </span>
+        내 포인트 확인
+      </button>
+      {open && <PointCheck shuffle={shuffle} idleSeconds={idleSeconds} onClose={close} />}
+    </>
+  );
+}
+
 /** ID 쪽 문제라 비밀번호가 아니라 ID를 다시 받아야 하는 오류 */
 const ID_ERRORS = new Set(["USER_NOT_FOUND", "PIN_NOT_SET", "NOT_REGISTERED"]);
 
 /**
- * 포인트 잔액 확인: 대기화면에서 주문 없이 연다.
+ * 포인트 잔액 확인: 대기화면이나 영업 종료 화면에서 주문 없이 연다 (영업시간 밖에도 잔액은 볼 수 있다).
  * 본인 확인(학번·ID 또는 선생님 이름) → 결제 비밀번호 → 잔액 순서로, 주문 흐름의 화면 구성을 그대로 따른다.
  * 주문 상태(장바구니·단계)는 건드리지 않고, 닫으면 입력한 값은 모두 버린다.
  */
@@ -101,7 +130,7 @@ export function PointCheck({ shuffle, idleSeconds, onClose }: { shuffle: boolean
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-background" role="dialog" aria-modal="true" aria-label="내 포인트 확인">
+    <div className="kiosk-surface fixed inset-0 z-40 flex flex-col bg-background" role="dialog" aria-modal="true" aria-label="내 포인트 확인">
       <Header
         title={stage === "result" ? "내 포인트" : stage === "pin" ? "키오스크 결제 비밀번호" : mode === "id" ? "학번(ID)을 입력해 주세요" : "선생님 성함을 찾아 주세요"}
         onBack={stage === "pin" && !busy ? back : undefined}

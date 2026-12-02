@@ -132,6 +132,7 @@ function KioskFlow({ token }: { token: string }) {
   }, [menuMap, syncCart]);
 
   const kiosk = settings.data?.kiosk ?? { idleSeconds: 60, doneSeconds: 10, shufflePinPad: true, soundEffects: true, voiceGuide: true };
+  const pointCheck = { shuffle: kiosk.shufflePinPad, idleSeconds: kiosk.idleSeconds };
   useKioskSound(step, kiosk.soundEffects, kiosk.voiceGuide && !adminOpen);
   const goHome = useCallback(() => reset("attract"), [reset]);
   const finish = useCallback(() => reset("attract"), [reset]);
@@ -185,7 +186,7 @@ function KioskFlow({ token }: { token: string }) {
   if (closed && !locked) {
     return (
       <>
-        <ClosedScreen status={status.data!} onLongPress={openAdminUnlock} />
+        <ClosedScreen status={status.data!} pointCheck={pointCheck} onLongPress={openAdminUnlock} />
         {adminLayer}
       </>
     );
@@ -193,9 +194,7 @@ function KioskFlow({ token }: { token: string }) {
 
   return (
     <div className="kiosk-surface h-dvh overflow-hidden">
-      {step === "attract" && (
-        <AttractScreen menu={menu.data} onStart={() => setStep("menu")} pointCheck={{ shuffle: kiosk.shufflePinPad, idleSeconds: kiosk.idleSeconds }} />
-      )}
+      {step === "attract" && <AttractScreen menu={menu.data} onStart={() => setStep("menu")} pointCheck={pointCheck} />}
       {step === "menu" && <MenuScreen menu={menu.data} onHome={goHome} onLogoLongPress={openAdminUnlock} />}
       {step === "review" && <ReviewScreen onHome={goHome} />}
       {step === "identify" && <IdentifyScreen onHome={goHome} />}
