@@ -193,7 +193,9 @@ function KioskFlow({ token }: { token: string }) {
 
   return (
     <div className="kiosk-surface h-dvh overflow-hidden">
-      {step === "attract" && <AttractScreen menu={menu.data} onStart={() => setStep("menu")} />}
+      {step === "attract" && (
+        <AttractScreen menu={menu.data} onStart={() => setStep("menu")} pointCheck={{ shuffle: kiosk.shufflePinPad, idleSeconds: kiosk.idleSeconds }} />
+      )}
       {step === "menu" && <MenuScreen menu={menu.data} onHome={goHome} onLogoLongPress={openAdminUnlock} />}
       {step === "review" && <ReviewScreen onHome={goHome} />}
       {step === "identify" && <IdentifyScreen onHome={goHome} />}

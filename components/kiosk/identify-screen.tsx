@@ -2,14 +2,14 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useAtomValue, useSetAtom } from "jotai";
-import { AlertTriangle, GraduationCap, Loader2, Search } from "lucide-react";
-import type React from "react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { api, ClientApiError } from "@/lib/fetcher";
 import { candidateHonorific } from "@/lib/format";
 import type { CustomerCandidate } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { cartAtom, customerAtom, idempotencyKeyAtom, newIdempotencyKey, stepAtom } from "@/store/kiosk";
+import { type IdentifyMode, IdentifyModeTabs } from "./mode-tabs";
 import { NumericKeypad } from "./numeric-keypad";
 import { StepHeader } from "./step-header";
 import { TeacherSearch } from "./teacher-search";
@@ -26,7 +26,7 @@ export function IdentifyScreen({ onHome }: { onHome: () => void }) {
   const setCustomer = useSetAtom(customerAtom);
   const setKey = useSetAtom(idempotencyKeyAtom);
   const cart = useAtomValue(cartAtom);
-  const [mode, setMode] = useState<"id" | "teacher">("id");
+  const [mode, setMode] = useState<IdentifyMode>("id");
   const [id, setId] = useState("");
   const [insufficient, setInsufficient] = useState<CustomerCandidate | null>(null);
 
@@ -59,7 +59,7 @@ export function IdentifyScreen({ onHome }: { onHome: () => void }) {
     clearError();
     setId((v) => (v.length < ID_LENGTH ? v + d : v));
   };
-  const switchMode = (next: "id" | "teacher") => {
+  const switchMode = (next: IdentifyMode) => {
     clearError();
     setId("");
     setMode(next);
@@ -82,24 +82,7 @@ export function IdentifyScreen({ onHome }: { onHome: () => void }) {
         onHome={onHome}
       />
       <div className="mx-auto w-full max-w-4xl shrink-0 px-4 pb-4 md:px-8 lg:max-w-6xl">
-        <div className="grid grid-cols-2 gap-2 rounded-3xl bg-slate-200/70 p-1.5" role="tablist" aria-label="본인 확인 방법">
-          <ModeTab
-            active={mode === "id"}
-            disabled={lookup.isPending}
-            onClick={() => mode !== "id" && switchMode("id")}
-            icon={<GraduationCap className="size-7" />}
-            title="학번·ID 입력"
-            sub="학생 / ID를 아는 선생님"
-          />
-          <ModeTab
-            active={mode === "teacher"}
-            disabled={lookup.isPending}
-            onClick={() => mode !== "teacher" && switchMode("teacher")}
-            icon={<Search className="size-7" />}
-            title="선생님 이름으로 찾기"
-            sub="ID를 모르는 선생님"
-          />
-        </div>
+        <IdentifyModeTabs mode={mode} disabled={lookup.isPending} onChange={switchMode} />
       </div>
       <div className="mx-auto grid min-h-0 w-full max-w-4xl flex-1 gap-6 overflow-y-auto px-4 pb-6 md:grid-cols-2 md:items-center md:gap-10 md:px-8 lg:max-w-6xl lg:gap-16">
         {mode === "teacher" ? (
@@ -160,40 +143,5 @@ export function IdentifyScreen({ onHome }: { onHome: () => void }) {
         )}
       </div>
     </div>
-  );
-}
-
-function ModeTab({
-  active,
-  disabled,
-  onClick,
-  icon,
-  title,
-  sub,
-}: {
-  active: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  title: string;
-  sub: string;
-}) {
-  return (
-    <button
-      role="tab"
-      aria-selected={active}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        "flex h-18 items-center justify-center gap-3 rounded-2xl px-3 text-left transition-colors active:scale-[0.98] disabled:opacity-60 lg:h-20",
-        active ? "bg-primary text-primary-foreground shadow-md" : "bg-transparent text-slate-600",
-      )}
-    >
-      <span className="shrink-0">{icon}</span>
-      <span className="min-w-0">
-        <span className="block truncate text-lg font-bold lg:text-xl">{title}</span>
-        <span className={cn("block truncate text-sm font-medium lg:text-base", active ? "text-primary-foreground/80" : "text-slate-500")}>{sub}</span>
-      </span>
-    </button>
   );
 }
