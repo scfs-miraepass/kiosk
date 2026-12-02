@@ -1,7 +1,7 @@
 "use client";
 
 import { useAtomValue, useSetAtom } from "jotai";
-import { AlertTriangle, Loader2, LockKeyhole } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import { useState } from "react";
 import { candidateHonorific, formatPoint } from "@/lib/format";
 import { playEffect, speak, VOICE } from "@/lib/kiosk-sound";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { cartTotalAtom, customerAtom, stepAtom } from "@/store/kiosk";
 import { NumericKeypad } from "./numeric-keypad";
 import { PIN_LENGTH as LENGTH, PinBoxes } from "./pin-parts";
+import { StatusLine } from "./status-line";
 import { StepHeader } from "./step-header";
 import { useSubmitOrder } from "./use-submit-order";
 
@@ -66,20 +67,7 @@ export function PinScreen({ shuffle, onHome }: { shuffle: boolean; onHome: () =>
           </div>
           <PinBoxes value={pin} error={Boolean(error)} shakeKey={error?.at} />
 
-          {/* 상태 줄: 높이를 미리 잡아 두어 안내가 바뀌어도 화면이 움직이지 않는다 */}
-          <div className="flex min-h-11 items-center justify-center" role="status" aria-live="polite">
-            {busy ? (
-              <p className="flex items-center gap-2 text-lg font-semibold text-primary">
-                <Loader2 className="size-5 animate-spin" />
-                비밀번호를 확인하고 결제하는 중이에요
-              </p>
-            ) : error ? (
-              <p role="alert" className="flex items-center gap-2 rounded-xl bg-destructive/10 px-4 py-2 text-lg font-semibold text-destructive">
-                <AlertTriangle className="size-5 shrink-0" />
-                {error.message}
-              </p>
-            ) : null}
-          </div>
+          <StatusLine busy={busy} busyText="비밀번호를 확인하고 결제하는 중이에요" error={error?.message ?? null} />
 
           <div className="rounded-2xl bg-white px-6 py-3 text-lg shadow-sm lg:text-xl">
             결제 금액 <span className="font-extrabold text-primary">{formatPoint(total)}</span>

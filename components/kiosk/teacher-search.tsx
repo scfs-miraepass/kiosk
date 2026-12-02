@@ -1,13 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Delete, Loader2 } from "lucide-react";
+import { Delete, Loader2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { api, ClientApiError } from "@/lib/fetcher";
 import { INITIAL_KEYS, matchesInitials } from "@/lib/hangul";
 import { qk } from "@/lib/query-keys";
 import type { TeacherOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { StatusLine } from "./status-line";
 
 const MAX_INITIALS = 5;
 
@@ -129,21 +130,7 @@ export function TeacherSearch({
           )}
         </div>
 
-        {/* 상태 줄: 높이를 미리 잡아 두어 안내가 바뀌어도 화면이 움직이지 않는다 */}
-        <div className="flex min-h-11 items-center justify-center" role="status" aria-live="polite">
-          {busy ? (
-            <p className="flex items-center gap-2 text-lg font-semibold text-primary">
-              <Loader2 className="size-5 animate-spin" />
-              확인하는 중이에요
-            </p>
-          ) : message ? (
-            <p role="alert" className="flex items-center gap-2 rounded-xl bg-destructive/10 px-4 py-2 text-lg font-semibold text-destructive">
-              <AlertTriangle className="size-5 shrink-0" />
-              {message}
-            </p>
-          ) : null}
-        </div>
-
+        <StatusLine busy={busy} busyText="확인하는 중이에요" error={message} />
       </div>
 
       <div className={cn("grid grid-cols-4 gap-2.5 md:gap-3", busy && "pointer-events-none opacity-60")}>
