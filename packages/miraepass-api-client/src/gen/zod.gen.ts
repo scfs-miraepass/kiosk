@@ -160,6 +160,34 @@ export const zLoginForm = z.object({
 });
 
 /**
+ * MealDish
+ */
+export const zMealDish = z.object({
+    name: z.string(),
+    allergies: z.array(z.int()).optional()
+});
+
+/**
+ * MealType
+ *
+ * 급식 종류 (NEIS `MMEAL_SC_CODE` 1 · 2 · 3)
+ */
+export const zMealType = z.enum([
+    'breakfast',
+    'lunch',
+    'dinner'
+]);
+
+/**
+ * MealInfo
+ */
+export const zMealInfo = z.object({
+    type: zMealType,
+    dishes: z.array(zMealDish).optional(),
+    calorie: z.number().gte(0).nullish()
+});
+
+/**
  * PointHistoryType
  */
 export const zPointHistoryType = z.enum([
@@ -199,11 +227,52 @@ export const zPointOperation = z.object({
 });
 
 /**
+ * PollOperation
+ */
+export const zPollOperation = z.object({
+    question: z.string().min(1).max(200),
+    options: z.array(z.string().min(1).max(100)).min(2).max(10),
+    allow_multiple: z.boolean().optional().default(false),
+    closes_at: z.iso.datetime({ offset: true }).nullish()
+});
+
+/**
+ * PollOptionResponse
+ */
+export const zPollOptionResponse = z.object({
+    id: z.int(),
+    text: z.string(),
+    votes: z.int().nullish()
+});
+
+/**
+ * PollResponse
+ */
+export const zPollResponse = z.object({
+    post_id: z.int(),
+    question: z.string(),
+    allow_multiple: z.boolean(),
+    closes_at: z.iso.datetime({ offset: true }).nullish(),
+    closed: z.boolean(),
+    options: z.array(zPollOptionResponse),
+    my_option_ids: z.array(z.int()),
+    voter_count: z.int().nullish()
+});
+
+/**
+ * PollVote
+ */
+export const zPollVote = z.object({
+    option_ids: z.array(z.int()).min(1).max(10)
+});
+
+/**
  * PostCreateRequest
  */
 export const zPostCreateRequest = z.object({
     title: z.string(),
-    content_data: z.record(z.string(), z.unknown())
+    content_data: z.record(z.string(), z.unknown()),
+    poll: zPollOperation.nullish()
 });
 
 /**
@@ -216,7 +285,8 @@ export const zPostResponse = z.object({
     created_at: z.iso.datetime({ offset: true }).optional(),
     updated_at: z.iso.datetime({ offset: true }).optional(),
     author_id: z.int(),
-    content_data: z.record(z.string(), z.unknown()).nullish()
+    content_data: z.record(z.string(), z.unknown()).nullish(),
+    has_poll: z.boolean().optional().default(false)
 });
 
 /**
@@ -224,7 +294,8 @@ export const zPostResponse = z.object({
  */
 export const zPostUpdateRequest = z.object({
     title: z.string().nullish(),
-    content_data: z.record(z.string(), z.unknown()).nullish()
+    content_data: z.record(z.string(), z.unknown()).nullish(),
+    poll: zPollOperation.nullish()
 });
 
 /**
@@ -341,6 +412,14 @@ export const zResponseModelPointHistory = z.object({
 });
 
 /**
+ * ResponseModel[PollResponse]
+ */
+export const zResponseModelPollResponse = z.object({
+    success: z.boolean(),
+    data: zPollResponse
+});
+
+/**
  * ResponseModel[PostResponse]
  */
 export const zResponseModelPostResponse = z.object({
@@ -394,6 +473,14 @@ export const zResponseModelListKaraokeMembers = z.object({
 export const zResponseModelListKaraokeResponse = z.object({
     success: z.boolean(),
     data: z.array(zKaraokeResponse)
+});
+
+/**
+ * ResponseModel[list[MealInfo]]
+ */
+export const zResponseModelListMealInfo = z.object({
+    success: z.boolean(),
+    data: z.array(zMealInfo)
 });
 
 /**
@@ -543,6 +630,41 @@ export const zResponseModelStickerBulkResult = z.object({
 });
 
 /**
+ * StickerClassGrantResult
+ */
+export const zStickerClassGrantResult = z.object({
+    grade: z.int(),
+    number: z.int(),
+    granted: z.int(),
+    given_count: z.int(),
+    period_start: z.iso.datetime({ offset: true })
+});
+
+/**
+ * ResponseModel[StickerClassGrantResult]
+ */
+export const zResponseModelStickerClassGrantResult = z.object({
+    success: z.boolean(),
+    data: zStickerClassGrantResult
+});
+
+/**
+ * StickerClassItem
+ */
+export const zStickerClassItem = z.object({
+    grade: z.int(),
+    number: z.int()
+});
+
+/**
+ * ResponseModel[list[StickerClassItem]]
+ */
+export const zResponseModelListStickerClassItem = z.object({
+    success: z.boolean(),
+    data: z.array(zStickerClassItem)
+});
+
+/**
  * StickerClassOperation
  */
 export const zStickerClassOperation = z.object({
@@ -560,6 +682,7 @@ export const zStickerClassRankingResponse = z.object({
     number: z.int(),
     count: z.int(),
     teacher_count: z.int(),
+    given_count: z.int().default(0),
     rank: z.int()
 });
 
@@ -616,6 +739,7 @@ export const zUserPermission = z.union([
     z.literal(2),
     z.literal(131074),
     z.literal(4),
+    z.literal(131076),
     z.literal(8),
     z.literal(16),
     z.literal(32),
@@ -643,10 +767,11 @@ export const zUserPermission = z.union([
     z.literal(8388608),
     z.literal(8519680),
     z.literal(16777216),
-    z.literal(5652928),
-    z.literal(22464962),
+    z.literal(33554432),
+    z.literal(39207360),
+    z.literal(56019394),
     z.literal(14296592),
-    z.literal(33554431)
+    z.literal(67108863)
 ]);
 
 /**
@@ -891,6 +1016,10 @@ export const zGetLimitPointLimitTargetUserIdGetResponse = zResponseModelGetLimit
 export const zGetLimitSessionPointLimitGetResponse = zResponseModelInt;
 
 export const zGrantPointsPointGrantPostBody = zPointOperation;
+
+export const zGrantPointsPointGrantPostQuery = z.object({
+    manage: z.boolean().optional().default(false)
+});
 
 /**
  * 정상적으로 지급이 되었음
@@ -1140,6 +1269,35 @@ export const zUpdatePostPostsPostIdPatchPath = z.object({
  */
 export const zUpdatePostPostsPostIdPatchResponse = zResponseModelPosts;
 
+export const zGetPollPostsPostIdPollGetPath = z.object({
+    post_id: z.int()
+});
+
+/**
+ * 설문 조회 성공
+ */
+export const zGetPollPostsPostIdPollGetResponse = zResponseModelPollResponse;
+
+export const zCancelPollVotePostsPostIdPollVoteDeletePath = z.object({
+    post_id: z.int()
+});
+
+/**
+ * 설문 응답 취소 완료
+ */
+export const zCancelPollVotePostsPostIdPollVoteDeleteResponse = z.void();
+
+export const zVotePollPostsPostIdPollVotePutBody = zPollVote;
+
+export const zVotePollPostsPostIdPollVotePutPath = z.object({
+    post_id: z.int()
+});
+
+/**
+ * 설문 응답 완료
+ */
+export const zVotePollPostsPostIdPollVotePutResponse = zResponseModelPollResponse;
+
 /**
  * 정상 처리
  */
@@ -1180,6 +1338,13 @@ export const zGiveStickerToClassBody = zStickerClassOperation;
  */
 export const zGiveStickerToClassResponse = zResponseModelStickerBalance;
 
+export const zGrantStickerToClassBody = zStickerClassOperation;
+
+/**
+ * 학급 지급 성공
+ */
+export const zGrantStickerToClassResponse = zResponseModelStickerClassGrantResult;
+
 /**
  * 스티커 초기화 성공
  */
@@ -1214,6 +1379,11 @@ export const zGetStickerRankingResponse = zResponseModelListStickerRankingRespon
  * 스티커 학급 랭킹 조회 성공
  */
 export const zGetStickerClassRankingResponse = zResponseModelListStickerClassRankingResponse;
+
+/**
+ * 학급 목록 조회 성공
+ */
+export const zGetStickerClassesResponse = zResponseModelListStickerClassItem;
 
 export const zGetStickerHistoryQuery = z.object({
     user_id: z.int().nullish(),
@@ -1372,3 +1542,12 @@ export const zDecideKaraokePartyInvitePath = z.object({
  * 정상적으로 수락/거절 완료
  */
 export const zDecideKaraokePartyInviteResponse = zResponseModelBool;
+
+export const zGetMealsMealGetQuery = z.object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish()
+});
+
+/**
+ * 급식 조회 성공
+ */
+export const zGetMealsMealGetResponse = zResponseModelListMealInfo;
