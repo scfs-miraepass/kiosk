@@ -103,6 +103,17 @@ export type CustomerCandidate = {
   needsPinSetup: boolean;
 };
 
+/** 키오스크 포인트 확인 결과. 결제 비밀번호로 본인 확인을 마친 뒤에만 실제 잔액을 준다 */
+export type PointBalance = {
+  id: number;
+  type: CustomerType;
+  displayName: string;
+  grade: number | null;
+  classNo: number | null;
+  /** MIRAEPASS가 잔액을 주지 않으면 null */
+  point: number | null;
+};
+
 /** 키오스크의 교사 이름 찾기 목록 한 줄. ID는 고른 뒤 조회에만 쓰고 화면에 보여 주지 않는다 */
 export type TeacherOption = {
   id: number;

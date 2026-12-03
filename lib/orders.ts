@@ -3,8 +3,8 @@ import { ApiError } from "./api";
 import { db, schema } from "./db";
 import type { Order, OrderItem } from "./db/schema";
 import { getMenuMap } from "./menu";
+import { checkPin } from "./kiosk-pin";
 import { miraepass, MiraepassError } from "./miraepass";
-import { lockedFor, recordFailure, recordSuccess } from "./pin-guard";
 import { PricingError, priceCart } from "./pricing";
 import { emit } from "./realtime";
 import { callText, newOrderText } from "./format";
@@ -311,26 +311,6 @@ export function resolveUnknownPayment(id: number, paid: boolean, actor: SessionU
   if (paid) emitNewOrder(order);
   else emit("admin", "order:updated", order);
   return order;
-}
-
-async function checkPin(customerId: number, pin: string) {
-  const locked = lockedFor(customerId);
-  if (locked > 0) {
-    const minutes = Math.ceil(locked / 60_000);
-    throw new ApiError("PIN_LOCKED", `비밀번호를 여러 번 틀려서 ${minutes}분 동안 결제할 수 없어요`, 429, { retryAfterSec: Math.ceil(locked / 1000) });
-  }
-  let ok: boolean;
-  try {
-    ok = await miraepass().verifyKioskPin(customerId, pin);
-  } catch (e) {
-    throw mapMiraepassError(e);
-  }
-  if (ok) return recordSuccess(customerId);
-  const remaining = recordFailure(customerId);
-  if (remaining === 0) {
-    throw new ApiError("PIN_LOCKED", "비밀번호를 여러 번 틀려서 10분 동안 결제할 수 없어요", 429, { retryAfterSec: 600 });
-  }
-  throw new ApiError("INVALID_PIN", `비밀번호가 맞지 않아요 (${remaining}번 더 시도할 수 있어요)`, 401, { remainingAttempts: remaining });
 }
 
 export const NOT_REGISTERED_MESSAGE = "MIRAEPASS에 가입되어 있지 않아 이용할 수 없어요. MIRAEPASS 앱에서 먼저 로그인해 주세요";

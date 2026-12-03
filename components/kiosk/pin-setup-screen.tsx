@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { AlertTriangle, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, ClientApiError } from "@/lib/fetcher";
 import { candidateHonorific, formatPoint } from "@/lib/format";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { cartTotalAtom, customerAtom, paymentPendingAtom, stepAtom } from "@/store/kiosk";
 import { NumericKeypad } from "./numeric-keypad";
 import { PIN_LENGTH as LENGTH, PinBoxes } from "./pin-parts";
+import { StatusLine } from "./status-line";
 import { StepHeader } from "./step-header";
 import { useSubmitOrder } from "./use-submit-order";
 
@@ -124,24 +125,12 @@ export function PinSetupScreen({ shuffle, onHome }: { shuffle: boolean; onHome: 
 
           <PinBoxes value={pin} reveal={reveal} error={Boolean(error) && first === null} shakeKey={error?.at} />
 
-          {/* 상태 줄: 높이를 미리 잡아 두어 안내가 바뀌어도 화면이 움직이지 않는다 */}
-          <div className="flex min-h-11 items-center justify-center" role="status" aria-live="polite">
-            {busy ? (
-              <p className="flex items-center gap-2 text-lg font-semibold text-primary">
-                <Loader2 className="size-5 animate-spin" />
-                비밀번호를 만들고 결제하는 중이에요
-              </p>
-            ) : error ? (
-              <p role="alert" className="flex items-center gap-2 rounded-xl bg-destructive/10 px-4 py-2 text-lg font-semibold text-destructive">
-                <AlertTriangle className="size-5 shrink-0" />
-                {error.message}
-              </p>
-            ) : (
-              <p className="text-lg font-semibold text-slate-600">
-                {first === null ? "사용할 숫자 6자리를 눌러 주세요" : "확인을 위해 방금 누른 숫자를 한 번 더 눌러 주세요"}
-              </p>
-            )}
-          </div>
+          <StatusLine
+            busy={busy}
+            busyText="비밀번호를 만들고 결제하는 중이에요"
+            error={error?.message ?? null}
+            hint={first === null ? "사용할 숫자 6자리를 눌러 주세요" : "확인을 위해 방금 누른 숫자를 한 번 더 눌러 주세요"}
+          />
 
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button

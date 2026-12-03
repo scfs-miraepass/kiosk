@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { lockedFor, MAX_FAILURES, recordFailure, recordSuccess, resetPinGuard } from "@/lib/pin-guard";
+import { lockedFor, MAX_FAILURES, MAX_FAILURES_BY_SCOPE, recordFailure, recordSuccess, resetPinGuard } from "@/lib/pin-guard";
 
 const MIN = 60_000;
 
@@ -27,5 +27,20 @@ describe("pin-guard", () => {
     recordSuccess(1101);
     expect(recordFailure(1101)).toBe(MAX_FAILURES - 1);
     expect(recordFailure(4001)).toBe(MAX_FAILURES - 1);
+  });
+
+  it("포인트 확인(balance)은 더 적은 횟수에 잠기고, 결제(payment) 잠금과는 따로 센다", () => {
+    const t = 1_000_000;
+    const limit = MAX_FAILURES_BY_SCOPE.balance;
+    expect(limit).toBeLessThan(MAX_FAILURES);
+    for (let i = 1; i < limit; i++) expect(recordFailure(3412, t + i, "balance")).toBe(limit - i);
+    expect(recordFailure(3412, t + limit, "balance")).toBe(0);
+    expect(lockedFor(3412, t + limit + 1, "balance")).toBeGreaterThan(9 * MIN);
+    // 같은 ID의 결제는 잠기지 않고, 실패 횟수도 처음부터 센다
+    expect(lockedFor(3412, t + limit + 1)).toBe(0);
+    expect(recordFailure(3412, t + limit + 2)).toBe(MAX_FAILURES - 1);
+    // 결제 성공이 포인트 확인 잠금을 풀지는 않는다
+    recordSuccess(3412);
+    expect(lockedFor(3412, t + limit + 3, "balance")).toBeGreaterThan(0);
   });
 });
