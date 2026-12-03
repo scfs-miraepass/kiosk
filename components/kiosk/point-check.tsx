@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { AlertTriangle, ChevronLeft, Loader2, LockKeyhole, Wallet, X } from "lucide-react";
+import { ChevronLeft, LockKeyhole, Wallet, X } from "lucide-react";
 import { type CSSProperties, useCallback, useEffect, useState } from "react";
 import { useIdleTimer } from "@/hooks/use-idle-timer";
 import { api, ClientApiError } from "@/lib/fetcher";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { type IdentifyMode, IdentifyModeTabs } from "./mode-tabs";
 import { NumericKeypad } from "./numeric-keypad";
 import { PIN_LENGTH, PinBoxes } from "./pin-parts";
+import { StatusLine } from "./status-line";
 import { TeacherSearch } from "./teacher-search";
 
 const ID_LENGTH = 4;
@@ -252,25 +253,6 @@ function Header({ title, onBack, onClose }: { title: string; onBack?: () => void
         <div className="size-12 md:size-14" />
       )}
     </header>
-  );
-}
-
-/** 상태 줄: 높이를 미리 잡아 두어 안내가 바뀌어도 화면이 움직이지 않는다 */
-function StatusLine({ busy, busyText, error }: { busy?: boolean; busyText?: string; error: string | null }) {
-  return (
-    <div className="flex min-h-11 items-center justify-center" role="status" aria-live="polite">
-      {busy ? (
-        <p className="flex items-center gap-2 text-lg font-semibold text-primary">
-          <Loader2 className="size-5 animate-spin" />
-          {busyText}
-        </p>
-      ) : error ? (
-        <p role="alert" className="flex items-center gap-2 rounded-xl bg-destructive/10 px-4 py-2 text-lg font-semibold text-destructive">
-          <AlertTriangle className="size-5 shrink-0" />
-          {error}
-        </p>
-      ) : null}
-    </div>
   );
 }
 

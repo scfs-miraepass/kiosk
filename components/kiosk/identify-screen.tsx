@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useAtomValue, useSetAtom } from "jotai";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { api, ClientApiError } from "@/lib/fetcher";
 import { candidateHonorific } from "@/lib/format";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { cartAtom, customerAtom, idempotencyKeyAtom, newIdempotencyKey, stepAtom } from "@/store/kiosk";
 import { type IdentifyMode, IdentifyModeTabs } from "./mode-tabs";
 import { NumericKeypad } from "./numeric-keypad";
+import { StatusLine } from "./status-line";
 import { StepHeader } from "./step-header";
 import { TeacherSearch } from "./teacher-search";
 
@@ -109,15 +110,7 @@ export function IdentifyScreen({ onHome }: { onHome: () => void }) {
                   </span>
                 ))}
               </div>
-              {/* 상태 줄: 높이를 미리 잡아 두어 안내가 바뀌어도 화면이 움직이지 않는다 */}
-              <div className="flex min-h-11 items-center justify-center" role="status" aria-live="polite">
-                {error && (
-                  <p role="alert" className="flex items-center gap-2 rounded-xl bg-destructive/10 px-4 py-2 text-lg font-semibold text-destructive">
-                    <AlertTriangle className="size-5 shrink-0" />
-                    {error}
-                  </p>
-                )}
-              </div>
+              <StatusLine error={error} />
               <button
                 disabled={id.length !== ID_LENGTH || lookup.isPending}
                 onClick={() => lookup.mutate(Number(id))}
