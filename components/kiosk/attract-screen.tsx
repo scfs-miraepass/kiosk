@@ -76,7 +76,7 @@ export const AttractScreen = memo(function AttractScreen({
       </button>
 
       {/* 주문 없이 잔액만 보기. 메뉴 띠(bottom-6 + 높이 약 4.5rem) 위에 띄우고, 가운데 안내 문구와 겹치지 않게 오른쪽에 둔다 */}
-      <PointCheckButton {...pointCheck} className="absolute right-5 bottom-28 md:right-8 md:bottom-32" />
+      <PointCheckButton {...pointCheck} className="absolute right-5 top-6 md:right-8 md:top-8" />
     </div>
   );
 });
