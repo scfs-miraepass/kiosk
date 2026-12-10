@@ -918,132 +918,6 @@ export type Posts = {
 };
 
 /**
- * QuestOperation
- */
-export type QuestOperation = {
-    /**
-     * Title
-     *
-     * 퀘스트 제목
-     */
-    title: string;
-    /**
-     * Description
-     *
-     * 퀘스트 내용
-     */
-    description: string;
-    /**
-     * Reward
-     *
-     * 퀘스트 보상(포인트)
-     */
-    reward: number;
-    /**
-     * End Date
-     *
-     * 퀘스트 종료 날짜
-     */
-    end_date: Date;
-    /**
-     * Max Repeat
-     *
-     * 퀘스트 반복 가능 횟수
-     */
-    max_repeat: number;
-};
-
-/**
- * QuestUpdate
- */
-export type QuestUpdate = {
-    /**
-     * Title
-     *
-     * 퀘스트 제목
-     */
-    title?: string | null;
-    /**
-     * Description
-     *
-     * 퀘스트 내용
-     */
-    description?: string | null;
-    /**
-     * Reward
-     *
-     * 퀘스트 보상(포인트)
-     */
-    reward?: number | null;
-    /**
-     * End Date
-     *
-     * 퀘스트 종료 날짜
-     */
-    end_date?: Date | null;
-    /**
-     * Max Repeat
-     *
-     * 퀘스트 반복 가능 횟수
-     */
-    max_repeat?: number | null;
-};
-
-/**
- * Quests
- */
-export type Quests = {
-    /**
-     * Id
-     *
-     * 퀘스트 고유 ID
-     */
-    id?: number | null;
-    /**
-     * Title
-     *
-     * 퀘스트 제목
-     */
-    title: string;
-    /**
-     * Description
-     *
-     * 퀘스트 내용
-     */
-    description: string;
-    /**
-     * Reward
-     *
-     * 퀘스트 보상 포인트
-     */
-    reward: number;
-    /**
-     * End Date
-     *
-     * 퀘스트 종료 날짜
-     */
-    end_date: Date;
-    /**
-     * Max Repeat
-     *
-     * 학생 당 최대 반복 완료 횟수
-     */
-    max_repeat?: number;
-    /**
-     * Created At
-     *
-     * 퀘스트를 작성한 시간
-     */
-    created_at?: Date;
-    /**
-     * Author Id
-     *
-     * 퀘스트 생성 유저의 고유 ID
-     */
-    author_id: number;
-};
-
-/**
  * RankingPeriod
  */
 export const RankingPeriod = { TOTAL: 'total', WEEKLY: 'weekly' } as const;
@@ -1250,20 +1124,6 @@ export type ResponseModelPosts = {
 };
 
 /**
- * ResponseModel[Quests]
- */
-export type ResponseModelQuests = {
-    /**
-     * Success
-     */
-    success: boolean;
-    /**
-     * 응답 데이터
-     */
-    data: Quests;
-};
-
-/**
  * ResponseModel[StickerBalance]
  */
 export type ResponseModelStickerBalance = {
@@ -1443,22 +1303,6 @@ export type ResponseModelListPostResponse = {
      * 응답 데이터
      */
     data: Array<PostResponse>;
-};
-
-/**
- * ResponseModel[list[Quests]]
- */
-export type ResponseModelListQuests = {
-    /**
-     * Success
-     */
-    success: boolean;
-    /**
-     * Data
-     *
-     * 응답 데이터
-     */
-    data: Array<Quests>;
 };
 
 /**
@@ -2147,14 +1991,6 @@ export const UserPermission = {
      */
     MANAGE_POINT: 131076,
     /**
-     * CREATE_QUEST
-     */
-    CREATE_QUEST: 8,
-    /**
-     * MANAGE_QUEST
-     */
-    MANAGE_QUEST: 16,
-    /**
      * _GIVE_STAMP
      */
     _GIVE_STAMP: 32,
@@ -2191,10 +2027,6 @@ export const UserPermission = {
      */
     VIEW_USER_POINT: 133120,
     /**
-     * JOIN_QUEST
-     */
-    JOIN_QUEST: 4096,
-    /**
      * _MANAGE_USER
      */
     _MANAGE_USER: 8192,
@@ -2210,10 +2042,6 @@ export const UserPermission = {
      * VIEW_STAMP
      */
     VIEW_STAMP: 32768,
-    /**
-     * VIEW_QUEST
-     */
-    VIEW_QUEST: 65536,
     /**
      * _JOIN_KARAOKE
      */
@@ -2269,11 +2097,11 @@ export const UserPermission = {
     /**
      * ADMIN
      */
-    ADMIN: 14296592,
+    ADMIN: 14296576,
     /**
      * ALL
      */
-    ALL: 67108863
+    ALL: 67039207
 } as const;
 
 /**
@@ -3416,267 +3244,6 @@ export type UpdateUserAdminUsersUserIdPatchResponses = {
 };
 
 export type UpdateUserAdminUsersUserIdPatchResponse = UpdateUserAdminUsersUserIdPatchResponses[keyof UpdateUserAdminUsersUserIdPatchResponses];
-
-export type CreateQuestQuestCreatePostData = {
-    body: QuestOperation;
-    path?: never;
-    query?: never;
-    url: '/quest/create';
-};
-
-export type CreateQuestQuestCreatePostErrors = {
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
-     * 퀘스트 보상 한도 초과
-     */
-    429: ErrorResponse;
-};
-
-export type CreateQuestQuestCreatePostError = CreateQuestQuestCreatePostErrors[keyof CreateQuestQuestCreatePostErrors];
-
-export type CreateQuestQuestCreatePostResponses = {
-    /**
-     * 퀘스트 생성 성공
-     */
-    201: ResponseModelQuests;
-};
-
-export type CreateQuestQuestCreatePostResponse = CreateQuestQuestCreatePostResponses[keyof CreateQuestQuestCreatePostResponses];
-
-export type ListQuestsQuestGetData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Limit
-         *
-         * 페이지 당 데이터 갯수 (최대 100)
-         */
-        limit?: number;
-        /**
-         * Offset
-         */
-        offset?: number;
-    };
-    url: '/quest';
-};
-
-export type ListQuestsQuestGetErrors = {
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ListQuestsQuestGetError = ListQuestsQuestGetErrors[keyof ListQuestsQuestGetErrors];
-
-export type ListQuestsQuestGetResponses = {
-    /**
-     * 퀘스트 목록 조회 성공
-     */
-    200: ResponseModelListQuests;
-};
-
-export type ListQuestsQuestGetResponse = ListQuestsQuestGetResponses[keyof ListQuestsQuestGetResponses];
-
-export type DeleteQuestQuestQuestIdDeleteData = {
-    body?: never;
-    path: {
-        /**
-         * Quest Id
-         */
-        quest_id: number;
-    };
-    query?: never;
-    url: '/quest/{quest_id}';
-};
-
-export type DeleteQuestQuestQuestIdDeleteErrors = {
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
-     * 퀘스트를 찾을 수 없음
-     */
-    404: ErrorResponse;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type DeleteQuestQuestQuestIdDeleteError = DeleteQuestQuestQuestIdDeleteErrors[keyof DeleteQuestQuestQuestIdDeleteErrors];
-
-export type DeleteQuestQuestQuestIdDeleteResponses = {
-    /**
-     * 퀘스트 삭제 성공
-     */
-    204: void;
-};
-
-export type DeleteQuestQuestQuestIdDeleteResponse = DeleteQuestQuestQuestIdDeleteResponses[keyof DeleteQuestQuestQuestIdDeleteResponses];
-
-export type GetQuestQuestQuestIdGetData = {
-    body?: never;
-    path: {
-        /**
-         * Quest Id
-         */
-        quest_id: number;
-    };
-    query?: never;
-    url: '/quest/{quest_id}';
-};
-
-export type GetQuestQuestQuestIdGetErrors = {
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
-     * 퀘스트를 찾을 수 없음
-     */
-    404: ErrorResponse;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type GetQuestQuestQuestIdGetError = GetQuestQuestQuestIdGetErrors[keyof GetQuestQuestQuestIdGetErrors];
-
-export type GetQuestQuestQuestIdGetResponses = {
-    /**
-     * 퀘스트 조회 성공
-     */
-    200: ResponseModelQuests;
-};
-
-export type GetQuestQuestQuestIdGetResponse = GetQuestQuestQuestIdGetResponses[keyof GetQuestQuestQuestIdGetResponses];
-
-export type UpdateQuestQuestQuestIdPutData = {
-    body: QuestUpdate;
-    path: {
-        /**
-         * Quest Id
-         */
-        quest_id: number;
-    };
-    query?: never;
-    url: '/quest/{quest_id}';
-};
-
-export type UpdateQuestQuestQuestIdPutErrors = {
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
-     * 퀘스트를 찾을 수 없음
-     */
-    404: ErrorResponse;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
-     * 퀘스트 보상 한도 초과
-     */
-    429: ErrorResponse;
-};
-
-export type UpdateQuestQuestQuestIdPutError = UpdateQuestQuestQuestIdPutErrors[keyof UpdateQuestQuestQuestIdPutErrors];
-
-export type UpdateQuestQuestQuestIdPutResponses = {
-    /**
-     * 퀘스트 수정 성공
-     */
-    200: ResponseModelQuests;
-};
-
-export type UpdateQuestQuestQuestIdPutResponse = UpdateQuestQuestQuestIdPutResponses[keyof UpdateQuestQuestQuestIdPutResponses];
-
-export type CompleteQuestQuestQuestIdCompletePostData = {
-    body?: never;
-    path: {
-        /**
-         * Quest Id
-         */
-        quest_id: number;
-    };
-    query?: never;
-    url: '/quest/{quest_id}/complete';
-};
-
-export type CompleteQuestQuestQuestIdCompletePostErrors = {
-    /**
-     * 퀘스트 완료 불가
-     */
-    400: ErrorResponse;
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
-     * 퀘스트를 찾을 수 없음
-     */
-    404: ErrorResponse;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
-     * 퀘스트 반복 한도 초과
-     */
-    429: ErrorResponse;
-};
-
-export type CompleteQuestQuestQuestIdCompletePostError = CompleteQuestQuestQuestIdCompletePostErrors[keyof CompleteQuestQuestQuestIdCompletePostErrors];
-
-export type CompleteQuestQuestQuestIdCompletePostResponses = {
-    /**
-     * 퀘스트 완료 처리 성공
-     */
-    200: ResponseModelInt;
-};
-
-export type CompleteQuestQuestQuestIdCompletePostResponse = CompleteQuestQuestQuestIdCompletePostResponses[keyof CompleteQuestQuestQuestIdCompletePostResponses];
 
 export type GetPostsPostsGetData = {
     body?: never;
