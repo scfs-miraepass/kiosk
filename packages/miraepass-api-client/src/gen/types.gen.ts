@@ -125,6 +125,142 @@ export type ErrorResponse = {
 };
 
 /**
+ * EventCreate
+ */
+export type EventCreate = {
+    /**
+     * Name
+     *
+     * 이벤트 이름 (앞뒤 공백 제외 1~50자)
+     */
+    name: string;
+};
+
+/**
+ * EventParticipant
+ *
+ * 방명록에 기록된 참여자 한 명
+ */
+export type EventParticipant = {
+    /**
+     * 참여한 학생 (삭제된 유저면 null)
+     */
+    user: UserSummary | null;
+    /**
+     * User Id
+     *
+     * 참여한 학생의 고유 ID
+     */
+    user_id: number;
+    /**
+     * Participated At
+     *
+     * 참여 기록 시각
+     */
+    participated_at: Date;
+    /**
+     * Memo
+     *
+     * 담당자가 기록할 때 남긴 메모 (없으면 null)
+     */
+    memo: string | null;
+};
+
+/**
+ * EventParticipationCreate
+ */
+export type EventParticipationCreate = {
+    /**
+     * User Id
+     *
+     * 참여를 기록할 학생의 고유 ID
+     */
+    user_id: number;
+    /**
+     * Memo
+     *
+     * 기록에 남길 메모 (선택, 앞뒤 공백 제외 최대 100자. 비어 있으면 저장하지 않음)
+     */
+    memo?: string | null;
+};
+
+/**
+ * EventParticipationStatus
+ *
+ * 특정 학생의 이벤트 참여 여부
+ */
+export type EventParticipationStatus = {
+    /**
+     * Event Id
+     *
+     * 이벤트의 고유 ID
+     */
+    event_id: number;
+    /**
+     * User Id
+     *
+     * 학생의 고유 ID
+     */
+    user_id: number;
+    /**
+     * Participated
+     *
+     * 방명록에 기록되어 있으면 true
+     */
+    participated: boolean;
+    /**
+     * Participated At
+     *
+     * 참여 기록 시각 (기록이 없으면 null)
+     */
+    participated_at: Date | null;
+    /**
+     * Memo
+     *
+     * 담당자가 기록할 때 남긴 메모 (없으면 null)
+     */
+    memo: string | null;
+};
+
+/**
+ * EventResponse
+ *
+ * 이벤트 조회 응답. 방명록에 기록된 참여자 수를 함께 담는다.
+ */
+export type EventResponse = {
+    /**
+     * Id
+     *
+     * 고유 ID
+     */
+    id: number;
+    /**
+     * Name
+     *
+     * 이벤트 이름
+     */
+    name: string;
+    /**
+     * Author Id
+     *
+     * 이벤트를 만든 유저의 고유 ID (삭제된 유저면 null)
+     */
+    author_id: number | null;
+    /**
+     * Created At
+     *
+     * 생성 시각
+     */
+    created_at: Date;
+    /**
+     * Participant Count
+     *
+     * 방명록에 기록된 참여자 수
+     */
+    participant_count: number;
+};
+
+/**
  * GetLimitResponse
  */
 export type GetLimitResponse = {
@@ -918,132 +1054,6 @@ export type Posts = {
 };
 
 /**
- * QuestOperation
- */
-export type QuestOperation = {
-    /**
-     * Title
-     *
-     * 퀘스트 제목
-     */
-    title: string;
-    /**
-     * Description
-     *
-     * 퀘스트 내용
-     */
-    description: string;
-    /**
-     * Reward
-     *
-     * 퀘스트 보상(포인트)
-     */
-    reward: number;
-    /**
-     * End Date
-     *
-     * 퀘스트 종료 날짜
-     */
-    end_date: Date;
-    /**
-     * Max Repeat
-     *
-     * 퀘스트 반복 가능 횟수
-     */
-    max_repeat: number;
-};
-
-/**
- * QuestUpdate
- */
-export type QuestUpdate = {
-    /**
-     * Title
-     *
-     * 퀘스트 제목
-     */
-    title?: string | null;
-    /**
-     * Description
-     *
-     * 퀘스트 내용
-     */
-    description?: string | null;
-    /**
-     * Reward
-     *
-     * 퀘스트 보상(포인트)
-     */
-    reward?: number | null;
-    /**
-     * End Date
-     *
-     * 퀘스트 종료 날짜
-     */
-    end_date?: Date | null;
-    /**
-     * Max Repeat
-     *
-     * 퀘스트 반복 가능 횟수
-     */
-    max_repeat?: number | null;
-};
-
-/**
- * Quests
- */
-export type Quests = {
-    /**
-     * Id
-     *
-     * 퀘스트 고유 ID
-     */
-    id?: number | null;
-    /**
-     * Title
-     *
-     * 퀘스트 제목
-     */
-    title: string;
-    /**
-     * Description
-     *
-     * 퀘스트 내용
-     */
-    description: string;
-    /**
-     * Reward
-     *
-     * 퀘스트 보상 포인트
-     */
-    reward: number;
-    /**
-     * End Date
-     *
-     * 퀘스트 종료 날짜
-     */
-    end_date: Date;
-    /**
-     * Max Repeat
-     *
-     * 학생 당 최대 반복 완료 횟수
-     */
-    max_repeat?: number;
-    /**
-     * Created At
-     *
-     * 퀘스트를 작성한 시간
-     */
-    created_at?: Date;
-    /**
-     * Author Id
-     *
-     * 퀘스트 생성 유저의 고유 ID
-     */
-    author_id: number;
-};
-
-/**
  * RankingPeriod
  */
 export const RankingPeriod = { TOTAL: 'total', WEEKLY: 'weekly' } as const;
@@ -1093,6 +1103,34 @@ export type RankingResponse = {
      * 현재 순위
      */
     rank: number;
+};
+
+/**
+ * ResponseModel[EventParticipationStatus]
+ */
+export type ResponseModelEventParticipationStatus = {
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * 응답 데이터
+     */
+    data: EventParticipationStatus;
+};
+
+/**
+ * ResponseModel[EventResponse]
+ */
+export type ResponseModelEventResponse = {
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * 응답 데이터
+     */
+    data: EventResponse;
 };
 
 /**
@@ -1250,20 +1288,6 @@ export type ResponseModelPosts = {
 };
 
 /**
- * ResponseModel[Quests]
- */
-export type ResponseModelQuests = {
-    /**
-     * Success
-     */
-    success: boolean;
-    /**
-     * 응답 데이터
-     */
-    data: Quests;
-};
-
-/**
  * ResponseModel[StickerBalance]
  */
 export type ResponseModelStickerBalance = {
@@ -1366,6 +1390,38 @@ export type ResponseModelInt = {
 };
 
 /**
+ * ResponseModel[list[EventParticipant]]
+ */
+export type ResponseModelListEventParticipant = {
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * Data
+     *
+     * 응답 데이터
+     */
+    data: Array<EventParticipant>;
+};
+
+/**
+ * ResponseModel[list[EventResponse]]
+ */
+export type ResponseModelListEventResponse = {
+    /**
+     * Success
+     */
+    success: boolean;
+    /**
+     * Data
+     *
+     * 응답 데이터
+     */
+    data: Array<EventResponse>;
+};
+
+/**
  * ResponseModel[list[KaraokeMembers]]
  */
 export type ResponseModelListKaraokeMembers = {
@@ -1443,22 +1499,6 @@ export type ResponseModelListPostResponse = {
      * 응답 데이터
      */
     data: Array<PostResponse>;
-};
-
-/**
- * ResponseModel[list[Quests]]
- */
-export type ResponseModelListQuests = {
-    /**
-     * Success
-     */
-    success: boolean;
-    /**
-     * Data
-     *
-     * 응답 데이터
-     */
-    data: Array<Quests>;
 };
 
 /**
@@ -1768,6 +1808,36 @@ export type StickerBulkResult = {
      * 지급하지 못한 유저와 이유
      */
     failed: Array<StickerBulkFailure>;
+};
+
+/**
+ * StickerClassGrantOperation
+ */
+export type StickerClassGrantOperation = {
+    /**
+     * Grade
+     *
+     * 대상 학년
+     */
+    grade: number;
+    /**
+     * Number
+     *
+     * 대상 반
+     */
+    number: number;
+    /**
+     * Amount
+     *
+     * 지급할 스티커 수 (1 이상, 상한 없음)
+     */
+    amount?: number;
+    /**
+     * Memo
+     *
+     * 메모
+     */
+    memo?: string | null;
 };
 
 /**
@@ -2147,14 +2217,6 @@ export const UserPermission = {
      */
     MANAGE_POINT: 131076,
     /**
-     * CREATE_QUEST
-     */
-    CREATE_QUEST: 8,
-    /**
-     * MANAGE_QUEST
-     */
-    MANAGE_QUEST: 16,
-    /**
      * _GIVE_STAMP
      */
     _GIVE_STAMP: 32,
@@ -2191,10 +2253,6 @@ export const UserPermission = {
      */
     VIEW_USER_POINT: 133120,
     /**
-     * JOIN_QUEST
-     */
-    JOIN_QUEST: 4096,
-    /**
      * _MANAGE_USER
      */
     _MANAGE_USER: 8192,
@@ -2210,10 +2268,6 @@ export const UserPermission = {
      * VIEW_STAMP
      */
     VIEW_STAMP: 32768,
-    /**
-     * VIEW_QUEST
-     */
-    VIEW_QUEST: 65536,
     /**
      * _JOIN_KARAOKE
      */
@@ -2259,21 +2313,29 @@ export const UserPermission = {
      */
     VIEW_MEAL: 33554432,
     /**
+     * _MANAGE_EVENT
+     */
+    _MANAGE_EVENT: 134217728,
+    /**
+     * MANAGE_EVENT
+     */
+    MANAGE_EVENT: 134348800,
+    /**
      * STUDENT
      */
     STUDENT: 39207360,
     /**
      * TEACHER
      */
-    TEACHER: 56019394,
+    TEACHER: 190237122,
     /**
      * ADMIN
      */
-    ADMIN: 14296592,
+    ADMIN: 148514304,
     /**
      * ALL
      */
-    ALL: 67108863
+    ALL: 201256935
 } as const;
 
 /**
@@ -3417,267 +3479,6 @@ export type UpdateUserAdminUsersUserIdPatchResponses = {
 
 export type UpdateUserAdminUsersUserIdPatchResponse = UpdateUserAdminUsersUserIdPatchResponses[keyof UpdateUserAdminUsersUserIdPatchResponses];
 
-export type CreateQuestQuestCreatePostData = {
-    body: QuestOperation;
-    path?: never;
-    query?: never;
-    url: '/quest/create';
-};
-
-export type CreateQuestQuestCreatePostErrors = {
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
-     * 퀘스트 보상 한도 초과
-     */
-    429: ErrorResponse;
-};
-
-export type CreateQuestQuestCreatePostError = CreateQuestQuestCreatePostErrors[keyof CreateQuestQuestCreatePostErrors];
-
-export type CreateQuestQuestCreatePostResponses = {
-    /**
-     * 퀘스트 생성 성공
-     */
-    201: ResponseModelQuests;
-};
-
-export type CreateQuestQuestCreatePostResponse = CreateQuestQuestCreatePostResponses[keyof CreateQuestQuestCreatePostResponses];
-
-export type ListQuestsQuestGetData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Limit
-         *
-         * 페이지 당 데이터 갯수 (최대 100)
-         */
-        limit?: number;
-        /**
-         * Offset
-         */
-        offset?: number;
-    };
-    url: '/quest';
-};
-
-export type ListQuestsQuestGetErrors = {
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ListQuestsQuestGetError = ListQuestsQuestGetErrors[keyof ListQuestsQuestGetErrors];
-
-export type ListQuestsQuestGetResponses = {
-    /**
-     * 퀘스트 목록 조회 성공
-     */
-    200: ResponseModelListQuests;
-};
-
-export type ListQuestsQuestGetResponse = ListQuestsQuestGetResponses[keyof ListQuestsQuestGetResponses];
-
-export type DeleteQuestQuestQuestIdDeleteData = {
-    body?: never;
-    path: {
-        /**
-         * Quest Id
-         */
-        quest_id: number;
-    };
-    query?: never;
-    url: '/quest/{quest_id}';
-};
-
-export type DeleteQuestQuestQuestIdDeleteErrors = {
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
-     * 퀘스트를 찾을 수 없음
-     */
-    404: ErrorResponse;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type DeleteQuestQuestQuestIdDeleteError = DeleteQuestQuestQuestIdDeleteErrors[keyof DeleteQuestQuestQuestIdDeleteErrors];
-
-export type DeleteQuestQuestQuestIdDeleteResponses = {
-    /**
-     * 퀘스트 삭제 성공
-     */
-    204: void;
-};
-
-export type DeleteQuestQuestQuestIdDeleteResponse = DeleteQuestQuestQuestIdDeleteResponses[keyof DeleteQuestQuestQuestIdDeleteResponses];
-
-export type GetQuestQuestQuestIdGetData = {
-    body?: never;
-    path: {
-        /**
-         * Quest Id
-         */
-        quest_id: number;
-    };
-    query?: never;
-    url: '/quest/{quest_id}';
-};
-
-export type GetQuestQuestQuestIdGetErrors = {
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
-     * 퀘스트를 찾을 수 없음
-     */
-    404: ErrorResponse;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type GetQuestQuestQuestIdGetError = GetQuestQuestQuestIdGetErrors[keyof GetQuestQuestQuestIdGetErrors];
-
-export type GetQuestQuestQuestIdGetResponses = {
-    /**
-     * 퀘스트 조회 성공
-     */
-    200: ResponseModelQuests;
-};
-
-export type GetQuestQuestQuestIdGetResponse = GetQuestQuestQuestIdGetResponses[keyof GetQuestQuestQuestIdGetResponses];
-
-export type UpdateQuestQuestQuestIdPutData = {
-    body: QuestUpdate;
-    path: {
-        /**
-         * Quest Id
-         */
-        quest_id: number;
-    };
-    query?: never;
-    url: '/quest/{quest_id}';
-};
-
-export type UpdateQuestQuestQuestIdPutErrors = {
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
-     * 퀘스트를 찾을 수 없음
-     */
-    404: ErrorResponse;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
-     * 퀘스트 보상 한도 초과
-     */
-    429: ErrorResponse;
-};
-
-export type UpdateQuestQuestQuestIdPutError = UpdateQuestQuestQuestIdPutErrors[keyof UpdateQuestQuestQuestIdPutErrors];
-
-export type UpdateQuestQuestQuestIdPutResponses = {
-    /**
-     * 퀘스트 수정 성공
-     */
-    200: ResponseModelQuests;
-};
-
-export type UpdateQuestQuestQuestIdPutResponse = UpdateQuestQuestQuestIdPutResponses[keyof UpdateQuestQuestQuestIdPutResponses];
-
-export type CompleteQuestQuestQuestIdCompletePostData = {
-    body?: never;
-    path: {
-        /**
-         * Quest Id
-         */
-        quest_id: number;
-    };
-    query?: never;
-    url: '/quest/{quest_id}/complete';
-};
-
-export type CompleteQuestQuestQuestIdCompletePostErrors = {
-    /**
-     * 퀘스트 완료 불가
-     */
-    400: ErrorResponse;
-    /**
-     * 세션이 만료되었거나 유효하지 않음
-     */
-    401: ErrorResponse;
-    /**
-     * 권한이 없음
-     */
-    403: ErrorResponse;
-    /**
-     * 퀘스트를 찾을 수 없음
-     */
-    404: ErrorResponse;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-    /**
-     * 퀘스트 반복 한도 초과
-     */
-    429: ErrorResponse;
-};
-
-export type CompleteQuestQuestQuestIdCompletePostError = CompleteQuestQuestQuestIdCompletePostErrors[keyof CompleteQuestQuestQuestIdCompletePostErrors];
-
-export type CompleteQuestQuestQuestIdCompletePostResponses = {
-    /**
-     * 퀘스트 완료 처리 성공
-     */
-    200: ResponseModelInt;
-};
-
-export type CompleteQuestQuestQuestIdCompletePostResponse = CompleteQuestQuestQuestIdCompletePostResponses[keyof CompleteQuestQuestQuestIdCompletePostResponses];
-
 export type GetPostsPostsGetData = {
     body?: never;
     path?: never;
@@ -4258,7 +4059,7 @@ export type GiveStickerToClassResponses = {
 export type GiveStickerToClassResponse = GiveStickerToClassResponses[keyof GiveStickerToClassResponses];
 
 export type GrantStickerToClassData = {
-    body: StickerClassOperation;
+    body: StickerClassGrantOperation;
     path?: never;
     query?: never;
     url: '/sticker/class/grant';
@@ -5245,3 +5046,295 @@ export type GetMealsMealGetResponses = {
 };
 
 export type GetMealsMealGetResponse = GetMealsMealGetResponses[keyof GetMealsMealGetResponses];
+
+export type ListEventsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/event';
+};
+
+export type ListEventsErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+};
+
+export type ListEventsError = ListEventsErrors[keyof ListEventsErrors];
+
+export type ListEventsResponses = {
+    /**
+     * 이벤트 목록 조회 성공
+     */
+    200: ResponseModelListEventResponse;
+};
+
+export type ListEventsResponse = ListEventsResponses[keyof ListEventsResponses];
+
+export type CreateEventData = {
+    body: EventCreate;
+    path?: never;
+    query?: never;
+    url: '/event';
+};
+
+export type CreateEventErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 같은 이름의 이벤트가 이미 있음
+     */
+    409: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateEventError = CreateEventErrors[keyof CreateEventErrors];
+
+export type CreateEventResponses = {
+    /**
+     * 이벤트 생성 성공
+     */
+    201: ResponseModelEventResponse;
+};
+
+export type CreateEventResponse = CreateEventResponses[keyof CreateEventResponses];
+
+export type DeleteEventData = {
+    body?: never;
+    path: {
+        /**
+         * Event Id
+         */
+        event_id: number;
+    };
+    query?: never;
+    url: '/event/{event_id}';
+};
+
+export type DeleteEventErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 이벤트를 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteEventError = DeleteEventErrors[keyof DeleteEventErrors];
+
+export type DeleteEventResponses = {
+    /**
+     * 이벤트 삭제 성공
+     */
+    204: void;
+};
+
+export type DeleteEventResponse = DeleteEventResponses[keyof DeleteEventResponses];
+
+export type ResetEventData = {
+    body?: never;
+    path: {
+        /**
+         * Event Id
+         */
+        event_id: number;
+    };
+    query?: never;
+    url: '/event/{event_id}/reset';
+};
+
+export type ResetEventErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 이벤트를 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ResetEventError = ResetEventErrors[keyof ResetEventErrors];
+
+export type ResetEventResponses = {
+    /**
+     * 방명록 초기화 성공 (지운 참여 기록 수)
+     */
+    200: ResponseModelInt;
+};
+
+export type ResetEventResponse = ResetEventResponses[keyof ResetEventResponses];
+
+export type ListEventParticipantsData = {
+    body?: never;
+    path: {
+        /**
+         * Event Id
+         */
+        event_id: number;
+    };
+    query?: never;
+    url: '/event/{event_id}/participants';
+};
+
+export type ListEventParticipantsErrors = {
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 이벤트를 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListEventParticipantsError = ListEventParticipantsErrors[keyof ListEventParticipantsErrors];
+
+export type ListEventParticipantsResponses = {
+    /**
+     * 참여자 목록 조회 성공
+     */
+    200: ResponseModelListEventParticipant;
+};
+
+export type ListEventParticipantsResponse = ListEventParticipantsResponses[keyof ListEventParticipantsResponses];
+
+export type RecordEventParticipationData = {
+    body: EventParticipationCreate;
+    path: {
+        /**
+         * Event Id
+         */
+        event_id: number;
+    };
+    query?: never;
+    url: '/event/{event_id}/participants';
+};
+
+export type RecordEventParticipationErrors = {
+    /**
+     * 대상 유저가 학생이 아님
+     */
+    400: ErrorResponse;
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 이벤트 또는 유저를 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * 이미 방명록에 기록된 학생
+     */
+    409: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RecordEventParticipationError = RecordEventParticipationErrors[keyof RecordEventParticipationErrors];
+
+export type RecordEventParticipationResponses = {
+    /**
+     * 참여 기록 성공
+     */
+    201: ResponseModelEventParticipationStatus;
+};
+
+export type RecordEventParticipationResponse = RecordEventParticipationResponses[keyof RecordEventParticipationResponses];
+
+export type GetEventParticipationData = {
+    body?: never;
+    path: {
+        /**
+         * Event Id
+         */
+        event_id: number;
+        /**
+         * User Id
+         */
+        user_id: number;
+    };
+    query?: never;
+    url: '/event/{event_id}/participants/{user_id}';
+};
+
+export type GetEventParticipationErrors = {
+    /**
+     * 대상 유저가 학생이 아님
+     */
+    400: ErrorResponse;
+    /**
+     * 세션이 만료되었거나 유효하지 않음
+     */
+    401: ErrorResponse;
+    /**
+     * 권한이 없음
+     */
+    403: ErrorResponse;
+    /**
+     * 이벤트 또는 유저를 찾을 수 없음
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetEventParticipationError = GetEventParticipationErrors[keyof GetEventParticipationErrors];
+
+export type GetEventParticipationResponses = {
+    /**
+     * 참여 여부 조회 성공
+     */
+    200: ResponseModelEventParticipationStatus;
+};
+
+export type GetEventParticipationResponse = GetEventParticipationResponses[keyof GetEventParticipationResponses];
