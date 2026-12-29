@@ -20,6 +20,63 @@ export const zAdminUserUpdateRequest = z.object({
 });
 
 /**
+ * AuctionBidCreate
+ */
+export const zAuctionBidCreate = z.object({
+    amount: z.int().gt(0)
+});
+
+/**
+ * AuctionBids
+ *
+ * 경매 입찰 기록 (추가 전용).
+ *
+ * 입찰은 항상 현재 최고가보다 높아야 하므로, 유저별 마지막 행이 그 유저의 최고 입찰이다.
+ */
+export const zAuctionBids = z.object({
+    id: z.int().nullish(),
+    auction_id: z.int(),
+    bidder_id: z.int(),
+    amount: z.int(),
+    created_at: z.iso.datetime({ offset: true }).optional()
+});
+
+/**
+ * AuctionCreate
+ */
+export const zAuctionCreate = z.object({
+    name: z.string().min(1).max(50),
+    description: z.string().max(200).nullish(),
+    start_price: z.int().gte(0).optional().default(0),
+    min_increment: z.int().gte(1).optional().default(100),
+    max_increment: z.int().gte(1).nullish()
+});
+
+/**
+ * AuctionStatus
+ */
+export const zAuctionStatus = z.enum([
+    'Pending',
+    'In_Progress',
+    'Closed',
+    'Cancelled'
+]);
+
+/**
+ * AuctionUpdate
+ *
+ * 설정 변경 요청. 보낸 필드만 바뀝니다.
+ * `description`에 빈 문자열을 보내면 설명을 지우고, `max_increment`에 null을 보내면 최대 변동 가격을 없앱니다.
+ */
+export const zAuctionUpdate = z.object({
+    name: z.string().min(1).max(50).nullish(),
+    description: z.string().max(200).nullish(),
+    start_price: z.int().gte(0).nullish(),
+    min_increment: z.int().gte(1).nullish(),
+    max_increment: z.int().gte(1).nullish()
+});
+
+/**
  * ChangePasswordForm
  */
 export const zChangePasswordForm = z.object({
@@ -41,6 +98,47 @@ export const zChangePasswordNewForm = z.object({
 export const zErrorResponse = z.object({
     success: z.boolean(),
     message: z.string()
+});
+
+/**
+ * EventCreate
+ */
+export const zEventCreate = z.object({
+    name: z.string().min(1).max(50)
+});
+
+/**
+ * EventParticipationCreate
+ */
+export const zEventParticipationCreate = z.object({
+    user_id: z.int(),
+    memo: z.string().max(100).nullish()
+});
+
+/**
+ * EventParticipationStatus
+ *
+ * 특정 학생의 이벤트 참여 여부
+ */
+export const zEventParticipationStatus = z.object({
+    event_id: z.int(),
+    user_id: z.int(),
+    participated: z.boolean(),
+    participated_at: z.iso.datetime({ offset: true }).nullable(),
+    memo: z.string().nullable()
+});
+
+/**
+ * EventResponse
+ *
+ * 이벤트 조회 응답. 방명록에 기록된 참여자 수를 함께 담는다.
+ */
+export const zEventResponse = z.object({
+    id: z.int(),
+    name: z.string(),
+    author_id: z.int().nullable(),
+    created_at: z.iso.datetime({ offset: true }),
+    participant_count: z.int().default(0)
 });
 
 /**
@@ -188,6 +286,33 @@ export const zMealInfo = z.object({
 });
 
 /**
+ * NotificationKey
+ */
+export const zNotificationKey = z.object({
+    public_key: z.string().nullish()
+});
+
+/**
+ * NotificationSendResult
+ */
+export const zNotificationSendResult = z.object({
+    target_users: z.int(),
+    subscriptions: z.int()
+});
+
+/**
+ * NotificationTargetType
+ *
+ * 수동 알림 대상 종류
+ */
+export const zNotificationTargetType = z.enum([
+    'all',
+    'users',
+    'user_type',
+    'class'
+]);
+
+/**
  * PointHistoryType
  */
 export const zPointHistoryType = z.enum([
@@ -200,7 +325,9 @@ export const zPointHistoryType = z.enum([
     'stamp',
     'stamp_bonus',
     'karaoke_bid',
-    'karaoke_cancel'
+    'karaoke_cancel',
+    'auction_win',
+    'once_grant'
 ]);
 
 /**
@@ -214,6 +341,30 @@ export const zPointHistory = z.object({
     memo: z.string().nullish(),
     type: zPointHistoryType.nullish(),
     created_at: z.iso.datetime({ offset: true }).optional()
+});
+
+export const zPointOnceAmount = z.union([z.literal(3000), z.literal(5000)]);
+
+/**
+ * PointOnceGrantCreate
+ */
+export const zPointOnceGrantCreate = z.object({
+    target_user_id: z.int(),
+    amount: zPointOnceAmount,
+    memo: z.string().max(100).nullish()
+});
+
+/**
+ * PointOnceGrantStatus
+ *
+ * 특정 유저의 1회 한정 포인트 지급 여부
+ */
+export const zPointOnceGrantStatus = z.object({
+    user_id: z.int(),
+    granted: z.boolean(),
+    amount: z.int().nullable(),
+    granted_at: z.iso.datetime({ offset: true }).nullable(),
+    memo: z.string().nullable()
 });
 
 /**
@@ -311,39 +462,26 @@ export const zPosts = z.object({
 });
 
 /**
- * QuestOperation
+ * PushSubscriptionDelete
  */
-export const zQuestOperation = z.object({
-    title: z.string(),
-    description: z.string(),
-    reward: z.int().gt(0),
-    end_date: z.iso.datetime({ offset: true }),
-    max_repeat: z.int().gte(1)
+export const zPushSubscriptionDelete = z.object({
+    endpoint: z.string().max(512)
 });
 
 /**
- * QuestUpdate
+ * PushSubscriptionKeys
  */
-export const zQuestUpdate = z.object({
-    title: z.string().nullish(),
-    description: z.string().nullish(),
-    reward: z.int().gt(0).nullish(),
-    end_date: z.iso.datetime({ offset: true }).nullish(),
-    max_repeat: z.int().gte(1).nullish()
+export const zPushSubscriptionKeys = z.object({
+    p256dh: z.string().min(1).max(200),
+    auth: z.string().min(1).max(100)
 });
 
 /**
- * Quests
+ * PushSubscriptionOperation
  */
-export const zQuests = z.object({
-    id: z.int().nullish(),
-    title: z.string(),
-    description: z.string(),
-    reward: z.int(),
-    end_date: z.iso.datetime({ offset: true }),
-    max_repeat: z.int().optional().default(1),
-    created_at: z.iso.datetime({ offset: true }).optional(),
-    author_id: z.int()
+export const zPushSubscriptionOperation = z.object({
+    endpoint: z.string().max(512),
+    keys: zPushSubscriptionKeys
 });
 
 /**
@@ -361,6 +499,30 @@ export const zRankingResponse = z.object({
     number: z.int().nullable(),
     total_point: z.int(),
     rank: z.int()
+});
+
+/**
+ * ResponseModel[AuctionBids]
+ */
+export const zResponseModelAuctionBids = z.object({
+    success: z.boolean(),
+    data: zAuctionBids
+});
+
+/**
+ * ResponseModel[EventParticipationStatus]
+ */
+export const zResponseModelEventParticipationStatus = z.object({
+    success: z.boolean(),
+    data: zEventParticipationStatus
+});
+
+/**
+ * ResponseModel[EventResponse]
+ */
+export const zResponseModelEventResponse = z.object({
+    success: z.boolean(),
+    data: zEventResponse
 });
 
 /**
@@ -404,11 +566,35 @@ export const zResponseModelKaraokes = z.object({
 });
 
 /**
+ * ResponseModel[NotificationKey]
+ */
+export const zResponseModelNotificationKey = z.object({
+    success: z.boolean(),
+    data: zNotificationKey
+});
+
+/**
+ * ResponseModel[NotificationSendResult]
+ */
+export const zResponseModelNotificationSendResult = z.object({
+    success: z.boolean(),
+    data: zNotificationSendResult
+});
+
+/**
  * ResponseModel[PointHistory]
  */
 export const zResponseModelPointHistory = z.object({
     success: z.boolean(),
     data: zPointHistory
+});
+
+/**
+ * ResponseModel[PointOnceGrantStatus]
+ */
+export const zResponseModelPointOnceGrantStatus = z.object({
+    success: z.boolean(),
+    data: zPointOnceGrantStatus
 });
 
 /**
@@ -436,14 +622,6 @@ export const zResponseModelPosts = z.object({
 });
 
 /**
- * ResponseModel[Quests]
- */
-export const zResponseModelQuests = z.object({
-    success: z.boolean(),
-    data: zQuests
-});
-
-/**
  * ResponseModel[bool]
  */
 export const zResponseModelBool = z.object({
@@ -457,6 +635,14 @@ export const zResponseModelBool = z.object({
 export const zResponseModelInt = z.object({
     success: z.boolean(),
     data: z.int()
+});
+
+/**
+ * ResponseModel[list[EventResponse]]
+ */
+export const zResponseModelListEventResponse = z.object({
+    success: z.boolean(),
+    data: z.array(zEventResponse)
 });
 
 /**
@@ -497,14 +683,6 @@ export const zResponseModelListPointHistory = z.object({
 export const zResponseModelListPostResponse = z.object({
     success: z.boolean(),
     data: z.array(zPostResponse)
-});
-
-/**
- * ResponseModel[list[Quests]]
- */
-export const zResponseModelListQuests = z.object({
-    success: z.boolean(),
-    data: z.array(zQuests)
 });
 
 /**
@@ -630,6 +808,16 @@ export const zResponseModelStickerBulkResult = z.object({
 });
 
 /**
+ * StickerClassGrantOperation
+ */
+export const zStickerClassGrantOperation = z.object({
+    grade: z.int().gte(1).lte(3),
+    number: z.int().gte(1),
+    amount: z.int().gte(1).optional().default(1),
+    memo: z.string().max(100).nullish()
+});
+
+/**
  * StickerClassGrantResult
  */
 export const zStickerClassGrantResult = z.object({
@@ -730,6 +918,12 @@ export const zResponseModelListStickerRankingResponse = z.object({
  * 유저 권한 IntFlag.
  * 작명시 `동사_목적`으로 작성하며, 대문자로만 작성한다.
  * 예) 포인트 관리 -> MANAGE_POINT
+ *
+ * 사용할 수 있는 비트는 2**0 ~ 2**52 입니다.
+ * - DB 컬럼(`users.permissions`)은 BIGINT이지만, 권한 값은 JSON 숫자로 프런트엔드에 전달되므로
+ * JS `Number.MAX_SAFE_INTEGER`(2**53 - 1)를 넘으면 정확하게 표현되지 않습니다.
+ * - 프런트엔드는 32비트 비트 연산(`&`, `|`) 대신 BigInt 기반 헬퍼(`hasPermission` 등)로 판정합니다.
+ * - 2**53 이상 비트를 정의하면 모듈 끝의 검사에서 import 시점에 실패합니다.
  */
 export const zUserPermission = z.union([
     z.literal(0),
@@ -740,8 +934,6 @@ export const zUserPermission = z.union([
     z.literal(131074),
     z.literal(4),
     z.literal(131076),
-    z.literal(8),
-    z.literal(16),
     z.literal(32),
     z.literal(131104),
     z.literal(64),
@@ -751,12 +943,10 @@ export const zUserPermission = z.union([
     z.literal(1024),
     z.literal(2048),
     z.literal(133120),
-    z.literal(4096),
     z.literal(8192),
     z.literal(139264),
     z.literal(16384),
     z.literal(32768),
-    z.literal(65536),
     z.literal(262144),
     z.literal(393216),
     z.literal(524288),
@@ -768,10 +958,20 @@ export const zUserPermission = z.union([
     z.literal(8519680),
     z.literal(16777216),
     z.literal(33554432),
-    z.literal(39207360),
-    z.literal(56019394),
-    z.literal(14296592),
-    z.literal(67108863)
+    z.literal(67108864),
+    z.literal(67239936),
+    z.literal(134217728),
+    z.literal(134348800),
+    z.literal(268435456),
+    z.literal(536870912),
+    z.literal(805306368),
+    z.literal(1073741824),
+    z.literal(2147483648),
+    z.literal(2147614720),
+    z.literal(844513728),
+    z.literal(995543490),
+    z.literal(1557800448),
+    z.literal(4294897639)
 ]);
 
 /**
@@ -792,6 +992,20 @@ export const zAdminUserCreateRequest = z.object({
     grade: z.int().nullish(),
     number: z.int().nullish(),
     student_no: z.int().nullish()
+});
+
+/**
+ * NotificationSend
+ */
+export const zNotificationSend = z.object({
+    title: z.string().min(1).max(50),
+    body: z.string().min(1).max(200),
+    url: z.string().max(200).optional().default('/'),
+    target: zNotificationTargetType,
+    user_ids: z.array(z.int()).min(1).max(1000).nullish(),
+    user_type: zUserType.nullish(),
+    grade: z.int().gte(1).lte(9).nullish(),
+    number: z.int().gte(1).lte(99).nullish()
 });
 
 /**
@@ -878,6 +1092,98 @@ export const zUserSummary = z.object({
     name: z.string(),
     grade: z.int().nullable(),
     number: z.int().nullable()
+});
+
+/**
+ * AuctionRankingItem
+ *
+ * 순위 한 줄. 유저별 마지막(최고) 입찰 하나를 나타낸다.
+ */
+export const zAuctionRankingItem = z.object({
+    rank: z.int(),
+    amount: z.int(),
+    created_at: z.iso.datetime({ offset: true }),
+    bidder_id: z.int(),
+    bidder: zUserSummary.nullable()
+});
+
+/**
+ * AuctionRanking
+ *
+ * 경매 실시간 순위. 입찰한 모든 유저를 금액 내림차순으로 담는다.
+ */
+export const zAuctionRanking = z.object({
+    auction_id: z.int(),
+    highest_bid: z.int().nullable(),
+    bid_count: z.int().default(0),
+    ranking: z.array(zAuctionRankingItem)
+});
+
+/**
+ * AuctionResponse
+ *
+ * 경매 조회 응답. 테이블 필드에 현재 최고가·입찰 수·낙찰자 요약을 더한다.
+ */
+export const zAuctionResponse = z.object({
+    id: z.int().nullable(),
+    name: z.string(),
+    description: z.string().nullable(),
+    status: zAuctionStatus.default('Pending'),
+    start_price: z.int().default(0),
+    min_increment: z.int().default(100),
+    max_increment: z.int().nullable(),
+    winner_id: z.int().nullable(),
+    winning_amount: z.int().nullable(),
+    created_at: z.iso.datetime({ offset: true }),
+    started_at: z.iso.datetime({ offset: true }).nullable(),
+    closed_at: z.iso.datetime({ offset: true }).nullable(),
+    highest_bid: z.int().nullable(),
+    bid_count: z.int().default(0),
+    winner: zUserSummary.nullable()
+});
+
+/**
+ * EventParticipant
+ *
+ * 방명록에 기록된 참여자 한 명
+ */
+export const zEventParticipant = z.object({
+    user: zUserSummary.nullable(),
+    user_id: z.int(),
+    participated_at: z.iso.datetime({ offset: true }),
+    memo: z.string().nullable()
+});
+
+/**
+ * ResponseModel[AuctionRanking]
+ */
+export const zResponseModelAuctionRanking = z.object({
+    success: z.boolean(),
+    data: zAuctionRanking
+});
+
+/**
+ * ResponseModel[AuctionResponse]
+ */
+export const zResponseModelAuctionResponse = z.object({
+    success: z.boolean(),
+    data: zAuctionResponse
+});
+
+/**
+ * ResponseModel[list[AuctionResponse]]
+ */
+export const zResponseModelListAuctionResponse = z.object({
+    success: z.boolean(),
+    data: z.array(zAuctionResponse)
+});
+
+/**
+ * ResponseModel[list[EventParticipant]]
+ */
+export const zResponseModelListEventParticipant = z.object({
+    success: z.boolean(),
+    data: z.array(zEventParticipant)
 });
 
 /**
@@ -1084,6 +1390,22 @@ export const zGetTeacherRankingPointRankingTeacherGetQuery = z.object({
  */
 export const zGetTeacherRankingPointRankingTeacherGetResponse = zResponseModelListRankingResponse;
 
+export const zGetPointOnceGrantPath = z.object({
+    target_user_id: z.int()
+});
+
+/**
+ * 지급 여부 조회 성공
+ */
+export const zGetPointOnceGrantResponse = zResponseModelPointOnceGrantStatus;
+
+export const zCreatePointOnceGrantBody = zPointOnceGrantCreate;
+
+/**
+ * 지급 성공
+ */
+export const zCreatePointOnceGrantResponse = zResponseModelPointOnceGrantStatus;
+
 export const zGetPointBalancePointTargetUserIdGetPath = z.object({
     target_user_id: z.int()
 });
@@ -1166,61 +1488,6 @@ export const zUpdateUserAdminUsersUserIdPatchPath = z.object({
  * 사용자 정보 수정 완료
  */
 export const zUpdateUserAdminUsersUserIdPatchResponse = zResponseModelUser;
-
-export const zCreateQuestQuestCreatePostBody = zQuestOperation;
-
-/**
- * 퀘스트 생성 성공
- */
-export const zCreateQuestQuestCreatePostResponse = zResponseModelQuests;
-
-export const zListQuestsQuestGetQuery = z.object({
-    limit: z.int().gte(1).lte(100).optional().default(20),
-    offset: z.int().gte(0).optional().default(0)
-});
-
-/**
- * 퀘스트 목록 조회 성공
- */
-export const zListQuestsQuestGetResponse = zResponseModelListQuests;
-
-export const zDeleteQuestQuestQuestIdDeletePath = z.object({
-    quest_id: z.int()
-});
-
-/**
- * 퀘스트 삭제 성공
- */
-export const zDeleteQuestQuestQuestIdDeleteResponse = z.void();
-
-export const zGetQuestQuestQuestIdGetPath = z.object({
-    quest_id: z.int()
-});
-
-/**
- * 퀘스트 조회 성공
- */
-export const zGetQuestQuestQuestIdGetResponse = zResponseModelQuests;
-
-export const zUpdateQuestQuestQuestIdPutBody = zQuestUpdate;
-
-export const zUpdateQuestQuestQuestIdPutPath = z.object({
-    quest_id: z.int()
-});
-
-/**
- * 퀘스트 수정 성공
- */
-export const zUpdateQuestQuestQuestIdPutResponse = zResponseModelQuests;
-
-export const zCompleteQuestQuestQuestIdCompletePostPath = z.object({
-    quest_id: z.int()
-});
-
-/**
- * 퀘스트 완료 처리 성공
- */
-export const zCompleteQuestQuestQuestIdCompletePostResponse = zResponseModelInt;
 
 export const zGetPostsPostsGetQuery = z.object({
     page: z.int().gte(1).optional().default(1),
@@ -1338,7 +1605,7 @@ export const zGiveStickerToClassBody = zStickerClassOperation;
  */
 export const zGiveStickerToClassResponse = zResponseModelStickerBalance;
 
-export const zGrantStickerToClassBody = zStickerClassOperation;
+export const zGrantStickerToClassBody = zStickerClassGrantOperation;
 
 /**
  * 학급 지급 성공
@@ -1543,6 +1810,32 @@ export const zDecideKaraokePartyInvitePath = z.object({
  */
 export const zDecideKaraokePartyInviteResponse = zResponseModelBool;
 
+/**
+ * 공개키 조회 성공
+ */
+export const zGetNotificationKeyResponse = zResponseModelNotificationKey;
+
+export const zUnsubscribeNotificationBody = zPushSubscriptionDelete;
+
+/**
+ * 구독 해제 성공 (구독이 없어도 성공)
+ */
+export const zUnsubscribeNotificationResponse = z.void();
+
+export const zSubscribeNotificationBody = zPushSubscriptionOperation;
+
+/**
+ * 구독 등록 성공
+ */
+export const zSubscribeNotificationResponse = z.void();
+
+export const zSendNotificationBody = zNotificationSend;
+
+/**
+ * 알림 전송 시작
+ */
+export const zSendNotificationResponse = zResponseModelNotificationSendResult;
+
 export const zGetMealsMealGetQuery = z.object({
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish()
 });
@@ -1551,3 +1844,156 @@ export const zGetMealsMealGetQuery = z.object({
  * 급식 조회 성공
  */
 export const zGetMealsMealGetResponse = zResponseModelListMealInfo;
+
+/**
+ * 이벤트 목록 조회 성공
+ */
+export const zListEventsResponse = zResponseModelListEventResponse;
+
+export const zCreateEventBody = zEventCreate;
+
+/**
+ * 이벤트 생성 성공
+ */
+export const zCreateEventResponse = zResponseModelEventResponse;
+
+export const zDeleteEventPath = z.object({
+    event_id: z.int()
+});
+
+/**
+ * 이벤트 삭제 성공
+ */
+export const zDeleteEventResponse = z.void();
+
+export const zResetEventPath = z.object({
+    event_id: z.int()
+});
+
+/**
+ * 방명록 초기화 성공 (지운 참여 기록 수)
+ */
+export const zResetEventResponse = zResponseModelInt;
+
+export const zListEventParticipantsPath = z.object({
+    event_id: z.int()
+});
+
+/**
+ * 참여자 목록 조회 성공
+ */
+export const zListEventParticipantsResponse = zResponseModelListEventParticipant;
+
+export const zRecordEventParticipationBody = zEventParticipationCreate;
+
+export const zRecordEventParticipationPath = z.object({
+    event_id: z.int()
+});
+
+/**
+ * 참여 기록 성공
+ */
+export const zRecordEventParticipationResponse = zResponseModelEventParticipationStatus;
+
+export const zGetEventParticipationPath = z.object({
+    event_id: z.int(),
+    user_id: z.int()
+});
+
+/**
+ * 참여 여부 조회 성공
+ */
+export const zGetEventParticipationResponse = zResponseModelEventParticipationStatus;
+
+export const zGetAuctionListQuery = z.object({
+    limit: z.int().gte(1).lte(100).optional().default(20),
+    offset: z.int().gte(0).optional().default(0)
+});
+
+/**
+ * 경매 목록 조회 성공
+ */
+export const zGetAuctionListResponse = zResponseModelListAuctionResponse;
+
+export const zCreateAuctionBody = zAuctionCreate;
+
+/**
+ * 경매 물품 등록 성공
+ */
+export const zCreateAuctionResponse = zResponseModelAuctionResponse;
+
+export const zDeleteAuctionPath = z.object({
+    auction_id: z.int()
+});
+
+/**
+ * 경매 삭제 성공
+ */
+export const zDeleteAuctionResponse = z.void();
+
+export const zGetAuctionPath = z.object({
+    auction_id: z.int()
+});
+
+/**
+ * 경매 조회 성공
+ */
+export const zGetAuctionResponse = zResponseModelAuctionResponse;
+
+export const zUpdateAuctionBody = zAuctionUpdate;
+
+export const zUpdateAuctionPath = z.object({
+    auction_id: z.int()
+});
+
+/**
+ * 설정 변경 성공
+ */
+export const zUpdateAuctionResponse = zResponseModelAuctionResponse;
+
+export const zStartAuctionPath = z.object({
+    auction_id: z.int()
+});
+
+/**
+ * 경매 시작 성공
+ */
+export const zStartAuctionResponse = zResponseModelAuctionResponse;
+
+export const zCloseAuctionPath = z.object({
+    auction_id: z.int()
+});
+
+/**
+ * 경매 종료 성공 (응답의 `winner`가 null이면 유찰)
+ */
+export const zCloseAuctionResponse = zResponseModelAuctionResponse;
+
+export const zCancelAuctionPath = z.object({
+    auction_id: z.int()
+});
+
+/**
+ * 경매 취소 성공
+ */
+export const zCancelAuctionResponse = zResponseModelAuctionResponse;
+
+export const zCreateAuctionBidBody = zAuctionBidCreate;
+
+export const zCreateAuctionBidPath = z.object({
+    auction_id: z.int()
+});
+
+/**
+ * 입찰 성공
+ */
+export const zCreateAuctionBidResponse = zResponseModelAuctionBids;
+
+export const zGetAuctionRankingPath = z.object({
+    auction_id: z.int()
+});
+
+/**
+ * 순위 조회 성공
+ */
+export const zGetAuctionRankingResponse = zResponseModelAuctionRanking;
